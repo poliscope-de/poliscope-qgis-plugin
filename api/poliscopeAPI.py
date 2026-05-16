@@ -682,7 +682,8 @@ class PoliscopeAPI:
             response = self.session.get(f"{self.BASE_URL}/health", timeout=self.TIMEOUT)
             if response.status_code == 200:
                 data = response.json()
-                return (data.get("minCompatibleClientVersions") or {}).get("qgis-plugin")
+                payload = data.get("data") or {}
+                return (payload.get("minCompatibleClientVersions") or {}).get("qgis-plugin")
             else:
                 QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
                 return None

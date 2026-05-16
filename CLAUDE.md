@@ -50,11 +50,11 @@ Key endpoints:
 - `GET /proposals/{id}?detail=full` — full proposal detail
 - `GET /meetings/bookmarked` — user's bookmarked meetings
 - `POST /meetings/{id}/bookmark` / `DELETE /meetings/{id}/bookmark` — add/remove bookmark
-- `GET /health` — returns `minCompatibleClientVersions.qgis-plugin` (minimum compatible plugin version)
+- `GET /health` — returns `data.minCompatibleClientVersions.qgis-plugin` (minimum compatible plugin version). Like all v2 endpoints, wraps the payload in a `{data, meta}` envelope.
 
 ### Version Check
 
-On startup, `get_qgis_plugin_version()` fetches the minimum compatible version from `/v2/health` (`minCompatibleClientVersions.qgis-plugin`). It is compared against the local version in `metadata.txt` using semver tuple comparison. If outdated, all three tab lists show `ListWrongPluginVersionErrorWidget` and all refresh buttons are disabled.
+On startup, `get_qgis_plugin_version()` fetches the minimum compatible version from `/v2/health` (`data.minCompatibleClientVersions.qgis-plugin`). It is compared against the local version in `metadata.txt` using semver tuple comparison. If outdated, all three tab lists show `ListWrongPluginVersionErrorWidget` and all refresh buttons are disabled.
 
 ## Development
 
