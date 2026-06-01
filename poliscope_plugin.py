@@ -168,8 +168,7 @@ class PoliscopePlugin:
             settings.endGroup()
             if api_key:
                 test_api = PoliscopeAPI(api_key=api_key)
-                result, _ = test_api.get_focusregions(limit=1)
-                if result is not None:
+                if test_api.check_key() == "ok":
                     self.api = test_api
                 else:
                     self.api = None
@@ -590,13 +589,11 @@ class PoliscopePlugin:
         settings.endGroup()
 
         if new_key:
-            test_api = PoliscopeAPI(api_key=new_key)
-            focusregions, _ = test_api.get_focusregions()
-            api_is_working = focusregions is not None
+            status = PoliscopeAPI(api_key=new_key).check_key()
         else:
-            api_is_working = False
+            status = "empty"
 
-        if new_key and api_is_working:
+        if status == "ok":
             self.api = PoliscopeAPI(api_key=new_key)
             self.focusregionRefButton.setEnabled(True)
             self.watchlistRefButton.setEnabled(True)
@@ -621,7 +618,10 @@ class PoliscopePlugin:
                 "Auf <b>Liste aktualisieren</b> klicken, um die Merkliste zu laden.")
             QMessageBox.information(
                 None, "Erfolg", "API-Key wurde gespeichert und ist gültig!")
-        elif new_key:
+        elif status == "empty":
+            QMessageBox.critical(
+                None, "Achtung", "Es wurde ein leerer API-Key gespeichert.")
+        else:
             self.api = None
             self.focusregionRefButton.setEnabled(False)
             self.watchlistRefButton.setEnabled(False)
@@ -630,11 +630,28 @@ class PoliscopePlugin:
             self._show_missing_api_key(self.focusregionList)
             self._show_missing_api_key(self.searchList)
             self._show_missing_api_key(self.watchlistList)
-            QMessageBox.warning(
-                None, "Warnung", "API-Key wurde gespeichert, ist aber nicht gültig. Bitte gültigen API-Key eingeben.")
-        else:
-            QMessageBox.critical(
-                None, "Achtung", "Es wurde ein leerer API-Key gespeichert.")
+            if status == "invalid":
+                QMessageBox.warning(
+                    None, "Warnung",
+                    "Der API-Key wurde gespeichert, ist aber ungültig (vom Server "
+                    "abgelehnt). Bitte einen gültigen API-Key eingeben.")
+            elif status == "tls":
+                QMessageBox.warning(
+                    None, "Verbindung blockiert",
+                    "Der API-Key wurde gespeichert, aber die gesicherte Verbindung zu "
+                    "api.poliscope.de konnte nicht aufgebaut werden (Zertifikatsprüfung "
+                    "fehlgeschlagen). Das deutet auf eine TLS-Inspection durch eine "
+                    "Firewall oder einen Proxy im Netzwerk hin.\n\n"
+                    "Mögliche Lösungen: QGIS auf Version 3.34 oder neuer aktualisieren, "
+                    "oder api.poliscope.de durch die IT von der TLS-Prüfung ausnehmen "
+                    "lassen.\n\nDetails stehen im QGIS-Protokoll (Protokollmeldungen).")
+            else:  # unreachable
+                QMessageBox.warning(
+                    None, "Nicht erreichbar",
+                    "Der API-Key wurde gespeichert, aber api.poliscope.de ist derzeit "
+                    "nicht erreichbar (Zeitüberschreitung, Verbindungs- oder Serverfehler). "
+                    "Bitte Internetverbindung prüfen und erneut versuchen.\n\n"
+                    "Details stehen im QGIS-Protokoll (Protokollmeldungen).")
 
     # Score-Box ausgrauen wenn Keyword-Modus aktiv
     def onSuchmodusChanged(self):

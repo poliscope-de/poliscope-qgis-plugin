@@ -56,6 +56,16 @@ Key endpoints:
 
 On startup, `get_qgis_plugin_version()` fetches the minimum compatible version from `/v2/health` (`data.minCompatibleClientVersions.qgis-plugin`). It is compared against the local version in `metadata.txt` using semver tuple comparison. If outdated, all three tab lists show `ListWrongPluginVersionErrorWidget` and all refresh buttons are disabled.
 
+### TLS / Certificate Trust
+
+`requests` validates server certificates against its bundled `certifi` store, which ignores the OS trust store. In networks with a TLS-inspecting proxy, the handshake fails with `CERTIFICATE_VERIFY_FAILED` before any request reaches the API — and the old key check misreported this as an invalid key.
+
+`PoliscopeAPI.__init__` mounts an `_OSTrustAdapter` that injects an SSLContext reading the OS trust store: **truststore** (vendored in `_vendor/`, used on Python ≥ 3.10, delegates to the native CryptoAPI/Security framework like a browser) with a fallback to the stdlib default context (which on Windows also loads the system ROOT store). The enterprise CA is picked up without any user or IT action.
+
+Key validation goes through `PoliscopeAPI.check_key()`, which returns `"ok" | "invalid" | "tls" | "unreachable"` so a network/TLS problem is no longer reported as an invalid key. `openOptions` maps these to distinct user messages.
+
+`_vendor/` is a `sys.path`-inserted vendor dir for pure-Python deps not in the QGIS runtime — see `_vendor/README.md` for provenance and update steps. It is packaged into the release by `build_release.py` (not excluded).
+
 ## Development
 
 ### Building Resources
