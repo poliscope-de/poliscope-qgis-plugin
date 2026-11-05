@@ -21,7 +21,7 @@ QT_ERR = dict(
     SslHandshakeFailedError=6, ProxyConnectionRefusedError=101,
     ProxyConnectionClosedError=102, ProxyNotFoundError=103,
     ProxyTimeoutError=104, ProxyAuthenticationRequiredError=105,
-    UnknownProxyError=199, ProxyProtocolError=311,
+    UnknownProxyError=199,
 )
 
 

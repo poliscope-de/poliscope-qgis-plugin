@@ -39,16 +39,22 @@ ERR_TIMEOUT = "timeout"
 ERR_NETWORK = "network"
 
 _NE = QNetworkReply
-_TLS_ERRORS = {_NE.SslHandshakeFailedError}
-_PROXY_ERRORS = {
-    _NE.ProxyConnectionRefusedError,
-    _NE.ProxyConnectionClosedError,
-    _NE.ProxyNotFoundError,
-    _NE.ProxyTimeoutError,
-    _NE.ProxyAuthenticationRequiredError,
-    _NE.UnknownProxyError,
-    _NE.ProxyProtocolError,
-}
+
+
+def _error_set(*names):
+    # getattr so a name missing in some Qt build can never break plugin loading
+    return {getattr(_NE, n) for n in names if hasattr(_NE, n)}
+
+
+_TLS_ERRORS = _error_set("SslHandshakeFailedError")
+_PROXY_ERRORS = _error_set(
+    "ProxyConnectionRefusedError",
+    "ProxyConnectionClosedError",
+    "ProxyNotFoundError",
+    "ProxyTimeoutError",
+    "ProxyAuthenticationRequiredError",
+    "UnknownProxyError",
+)
 
 
 def _log(message: str, level=Qgis.Warning):
