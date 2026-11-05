@@ -234,6 +234,31 @@ class RequestTest(unittest.TestCase):
                                fake_blocking(FakeReply(200, body))):
             self.assertEqual(api_mod.PoliscopeAPI("k").get_qgis_plugin_version(), "2.1.0")
 
+    def test_connection_error_logs_qt_details(self):
+        reply = FakeReply(None, b"", QT_ERR["ProxyConnectionRefusedError"], "refused by proxy")
+        with mock.patch.object(api_mod, "QgsBlockingNetworkRequest", fake_blocking(reply)), \
+                mock.patch.object(api_mod.QgsMessageLog, "logMessage") as log:
+            api_mod.PoliscopeAPI("k").search("Windpark")
+        messages = [c[0][0] for c in log.call_args_list]
+        self.assertTrue(any(
+            "GET /search" in m and f"Qt-Fehlercode={QT_ERR['ProxyConnectionRefusedError']}" in m
+            and "refused by proxy" in m for m in messages), messages)
+        self.assertTrue(all(c[0][1] == "Poliscope" for c in log.call_args_list))
+
+    def test_silent_call_does_not_log(self):
+        reply = FakeReply(None, b"", QT_ERR["HostNotFoundError"], "no host")
+        with mock.patch.object(api_mod, "QgsBlockingNetworkRequest", fake_blocking(reply)), \
+                mock.patch.object(api_mod.QgsMessageLog, "logMessage") as log:
+            self.assertEqual(api_mod.PoliscopeAPI("k").list_entities(silent=True), (None, None))
+        log.assert_not_called()
+
+    def test_success_does_not_log(self):
+        with mock.patch.object(api_mod, "QgsBlockingNetworkRequest",
+                               fake_blocking(FakeReply(204, b""))), \
+                mock.patch.object(api_mod.QgsMessageLog, "logMessage") as log:
+            self.assertTrue(api_mod.PoliscopeAPI("k").add_bookmarked_meeting("1"))
+        log.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

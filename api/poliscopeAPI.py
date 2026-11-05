@@ -746,7 +746,7 @@ class PoliscopeAPI:
         self._api_key = api_key
 
     def _request(self, method: str, path: str, params: Optional[Dict[str, Any]] = None,
-                 json: Any = None) -> _Response:
+                 json: Any = None, log_errors: bool = True) -> _Response:
         """Send one request through the QGIS network stack and return a _Response.
 
         Never raises for network problems: connection-level failures come back
@@ -782,13 +782,18 @@ class PoliscopeAPI:
 
         reply = blocking.reply()
         status = reply.attribute(QNetworkRequest.HttpStatusCodeAttribute)
-        error_string = reply.errorString() or blocking.errorMessage()
-        return _Response(
+        response = _Response(
             status_code=int(status) if status else 0,
             content=bytes(reply.content()),
             qt_error=int(reply.error()),
-            error_string=error_string,
+            error_string=reply.errorString() or blocking.errorMessage(),
         )
+        failed = response.qt_error or not 200 <= response.status_code < 300
+        if log_errors and failed:
+            # Support needs exactly these details to diagnose proxy/TLS issues
+            _log(f"{method} {path}: Qt-Fehlercode={response.qt_error}, "
+                 f"HTTP-Status={response.status_code}, Fehlertext={response.error_string!r}")
+        return response
 
     def get_qgis_plugin_version(self) -> Optional[str]:
         """
@@ -803,10 +808,10 @@ class PoliscopeAPI:
                 payload = data.get("data") or {}
                 return (payload.get("minCompatibleClientVersions") or {}).get("qgis-plugin")
             else:
-                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
+                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return None
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Plugin-Version: {e}", level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Plugin-Version: {e}", LOG_TAG, level=Qgis.Warning)
         return None
 
     
@@ -839,7 +844,7 @@ class PoliscopeAPI:
         params = {k: v for k, v in params.items() if v is not None}
 
         try:
-            response = self._request("GET", f"/entities", params=params)
+            response = self._request("GET", "/entities", params=params, log_errors=not silent)
             if response.status_code == 200:
                 data = response.json()
                 entities = [Entity.from_dict(item) for item in data["data"]]
@@ -847,11 +852,11 @@ class PoliscopeAPI:
                 return entities, meta
             else:
                 if not silent:
-                    QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
+                    QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return (None, None)
         except Exception as e:
             if not silent:
-                QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Verwaltungseinheiten: {e}", level=Qgis.Warning)
+                QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Verwaltungseinheiten: {e}", LOG_TAG, level=Qgis.Warning)
         return (None, None)
 
     def get_entity(self, id: str, detail=None):
@@ -873,10 +878,10 @@ class PoliscopeAPI:
                 data = response.json()
                 return Entity.from_dict(data["data"])
             else:
-                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
+                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return None
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Verwaltungseinheit: {e}", level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Verwaltungseinheit: {e}", LOG_TAG, level=Qgis.Warning)
         return None
     
     def get_file(self, id: str):
@@ -893,10 +898,10 @@ class PoliscopeAPI:
                 data = response.json()
                 return FileSummary.from_dict(data["data"])
             else:
-                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
+                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return None
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Datei: {e}", level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Datei: {e}", LOG_TAG, level=Qgis.Warning)
         return None
     
     def get_file_content(self, id: str):
@@ -913,10 +918,10 @@ class PoliscopeAPI:
                 data = response.json()
                 return FileContent.from_dict(data["data"])
             else:
-                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
+                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return None
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen des Dateiinhalts: {e}", level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen des Dateiinhalts: {e}", LOG_TAG, level=Qgis.Warning)
         return None
     
     def check_key(self) -> str:
@@ -934,7 +939,7 @@ class PoliscopeAPI:
         Qt error code, HTTP status and error text are always logged (tag
         "Poliscope") because support needs exactly these details.
         """
-        response = self._request("GET", "/focusregions", params={"limit": 1})
+        response = self._request("GET", "/focusregions", params={"limit": 1}, log_errors=False)
         if response.status_code == 407 or response.error_category == ERR_PROXY:
             status = "proxy"
         elif response.status_code == 200:
@@ -972,17 +977,17 @@ class PoliscopeAPI:
         params = {k: v for k, v in params.items() if v is not None}
 
         try:
-            response = self._request("GET", f"/focusregions", params=params)
+            response = self._request("GET", "/focusregions", params=params)
             if response.status_code == 200:
                 data = response.json()
                 focusregions = [Focusregion.from_dict(item) for item in data["data"]]
                 meta = data["meta"]
                 return focusregions, meta
             else:
-                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
+                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return (None, None)
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Fokusregionen: {e}", level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Fokusregionen: {e}", LOG_TAG, level=Qgis.Warning)
         return (None, None)
 
     def get_focusregion(self, id: str, detail=None):
@@ -1006,10 +1011,10 @@ class PoliscopeAPI:
                 data = response.json()
                 return Focusregion.from_dict(data["data"])
             else:
-                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
+                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return None
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Fokusregion (ID: {id}): {e}", level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Fokusregion (ID: {id}): {e}", LOG_TAG, level=Qgis.Warning)
         return None
 
     def mark_focusregion_visited(self, id: str):
@@ -1027,10 +1032,10 @@ class PoliscopeAPI:
             if response.status_code == 204:
                 return True
             else:
-                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
+                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return False
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Aktualisieren des Zeitstempels: {e}", level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Aktualisieren des Zeitstempels: {e}", LOG_TAG, level=Qgis.Warning)
         return False
     
     def pause_focusregion(self, id: str):
@@ -1048,10 +1053,10 @@ class PoliscopeAPI:
             if response.status_code == 204:
                 return True
             else:
-                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
+                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return False
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Pausieren der Fokusregion: {e}", level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Pausieren der Fokusregion: {e}", LOG_TAG, level=Qgis.Warning)
         return False    
     
     def unpause_focusregion(self, id: str):
@@ -1068,10 +1073,10 @@ class PoliscopeAPI:
             if response.status_code == 204:
                 return True
             else:
-                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
+                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return False
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Aufheben der Pausierung der Fokusregion: {e}", level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Aufheben der Pausierung der Fokusregion: {e}", LOG_TAG, level=Qgis.Warning)
         return False
 
     def get_focusregion_results(self, id: str, new_since=None):
@@ -1098,10 +1103,10 @@ class PoliscopeAPI:
                 meta = data["meta"]
                 return result_groups, map_points, meta
             else:
-                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
+                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return None, None, None
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Fokusregionergebnisse: {e}", level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Fokusregionergebnisse: {e}", LOG_TAG, level=Qgis.Warning)
         return None, None, None
     
     def list_meetings(self, limit=None, offset=None, detail=None, entity_ids=None, from_date=None, to_date=None):
@@ -1131,17 +1136,17 @@ class PoliscopeAPI:
         params = {k: v for k, v in params.items() if v is not None}
 
         try:
-            response = self._request("GET", f"/meetings", params=params)
+            response = self._request("GET", "/meetings", params=params)
             if response.status_code == 200:
                 data = response.json()
                 meetings = [Meeting.from_dict(item) for item in data["data"]]
                 meta = data["meta"]
                 return meetings, meta
             else:
-                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
+                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return (None, None)
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Sitzungsliste: {e}", level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Sitzungsliste: {e}", LOG_TAG, level=Qgis.Warning)
         return (None, None)
 
     def get_bookmarked_meetings(self, limit=None, offset=None, detail=None):
@@ -1164,17 +1169,17 @@ class PoliscopeAPI:
         params = {k: v for k,v in params.items() if v is not None}
 
         try:
-            response = self._request("GET", f"/meetings/bookmarked", params=params)
+            response = self._request("GET", "/meetings/bookmarked", params=params)
             if response.status_code == 200:
                 data = response.json()
                 bookmarked_meetings = [Meeting.from_dict(item) for item in data["data"]]
                 meta = data["meta"]
                 return bookmarked_meetings, meta
             else:
-                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
+                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return (None, None)
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Merkliste: {e}", level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Merkliste: {e}", LOG_TAG, level=Qgis.Warning)
         return (None, None)
 
     def add_bookmarked_meeting(self, id: str):
@@ -1191,10 +1196,10 @@ class PoliscopeAPI:
             if response.status_code == 204:
                 return True
             else:
-                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
+                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return False
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Hinzufügen zur Merkliste: {e}", level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Hinzufügen zur Merkliste: {e}", LOG_TAG, level=Qgis.Warning)
         return False
     
     def remove_bookmarked_meeting(self, id: str):
@@ -1210,10 +1215,10 @@ class PoliscopeAPI:
             if response.status_code == 204:
                 return True
             else:
-                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
+                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return False
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Entfernen von der Merkliste: {e}", level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Entfernen von der Merkliste: {e}", LOG_TAG, level=Qgis.Warning)
         return False
 
     def get_meeting(self, id: str, detail=None):
@@ -1236,10 +1241,10 @@ class PoliscopeAPI:
                 data = response.json()
                 return Meeting.from_dict(data["data"])
             else:
-                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
+                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return None
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Sitzung: {e}", level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Sitzung: {e}", LOG_TAG, level=Qgis.Warning)
         return None
 
     def get_proposal(self, id: str, detail=None):
@@ -1262,10 +1267,10 @@ class PoliscopeAPI:
                 data = response.json()
                 return Proposal.from_dict(data["data"])
             else:
-                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
+                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return None
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Vorlage: {e}", level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Vorlage: {e}", LOG_TAG, level=Qgis.Warning)
         return None
     
     def search(self, q: str, mode=None, types=None, entity_ids=None, bbox=None, levels=None, date_from=None, date_to=None, new_since=None, limit=None, score_threshold=None):
@@ -1307,7 +1312,7 @@ class PoliscopeAPI:
         params = {k: v for k, v in params.items() if v is not None}
 
         try:
-            response = self._request("GET", f"/search", params=params)
+            response = self._request("GET", "/search", params=params)
             if response.status_code == 200:
                 data = response.json()
                 result_groups = [ResultGroup.from_dict(item) for item in data["data"]]
@@ -1315,10 +1320,10 @@ class PoliscopeAPI:
                 meta = data["meta"]
                 return result_groups, map_points, meta
             else:
-                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", level=Qgis.Warning)
+                QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return (None, None, None)
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Suche: {e}", level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Suche: {e}", LOG_TAG, level=Qgis.Warning)
         return (None, None, None)
 
 

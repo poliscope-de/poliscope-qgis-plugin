@@ -642,9 +642,10 @@ class PoliscopePlugin:
                     "api.poliscope.de konnte nicht aufgebaut werden (Zertifikatsprüfung "
                     "fehlgeschlagen). Das deutet auf eine TLS-Inspection durch eine "
                     "Firewall oder einen Proxy im Netzwerk hin.\n\n"
-                    "Mögliche Lösungen: das Stammzertifikat des Netzwerks in QGIS unter "
-                    "Einstellungen → Optionen → Authentifizierung → Zertifizierungsstellen "
-                    "hinterlegen oder im Betriebssystem installieren lassen, oder "
+                    "Mögliche Lösungen: das Stammzertifikat des Netzwerks im Betriebssystem "
+                    "installieren lassen oder in QGIS unter Einstellungen → Optionen → "
+                    "Authentifizierung (Zertifikatsverwaltung, Zertifizierungsstellen) "
+                    "importieren, oder "
                     "api.poliscope.de durch die IT von der TLS-Prüfung ausnehmen "
                     "lassen.\n\nDetails stehen im QGIS-Protokoll (Protokollmeldungen, "
                     "Tab \"Poliscope\").")
