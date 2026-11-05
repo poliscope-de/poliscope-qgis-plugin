@@ -12,72 +12,82 @@ Usage:
     result_groups, map_points, meta = api.search("Windpark")
     meeting = api.get_meeting("some-id")
 """
-import os
-import ssl
-import sys
+import json as _json
 from dataclasses import dataclass
 from typing import List, Tuple, Optional, Dict, Any
-import requests
-from requests.adapters import HTTPAdapter
-from qgis.core import QgsMessageLog, Qgis
+from qgis.core import (
+    QgsMessageLog, Qgis, QgsNetworkAccessManager, QgsBlockingNetworkRequest)
+from qgis.PyQt.QtCore import QUrl, QUrlQuery, QByteArray
+from qgis.PyQt.QtNetwork import QNetworkRequest, QNetworkReply
 
 # ---------------------------------------------------------------------------
-# TLS TRUST
+# NETWORK LAYER
 # ---------------------------------------------------------------------------
-# requests validates server certificates against its bundled certifi store,
-# which ignores the operating system trust store. In networks with a
-# TLS-inspecting proxy (common in corporate IT), the proxy presents a
-# certificate signed by an enterprise root CA that is trusted by the OS — and
-# therefore by the browser — but unknown to certifi. The handshake then fails
-# with CERTIFICATE_VERIFY_FAILED before any request reaches the API.
-#
-# To make the client trust the OS store instead, we mount an SSLContext that
-# reads it: truststore (Python >= 3.10) delegates to the native CryptoAPI /
-# Security framework exactly like a browser; on older runtimes we fall back to
-# the stdlib default context, which on Windows still loads the system ROOT
-# store. Both pick up the enterprise CA without any user or IT action.
+# All traffic goes through QGIS' network stack (QgsBlockingNetworkRequest on
+# top of QgsNetworkAccessManager) instead of Python's requests. That way the
+# plugin inherits the QGIS settings under Settings > Options > Network:
+# proxy (incl. system proxy / PAC and proxy authentication), SSL exceptions,
+# trusted authorities and the network timeout.
 
-_VENDOR_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "_vendor")
-if _VENDOR_DIR not in sys.path:
-    sys.path.insert(0, _VENDOR_DIR)
+LOG_TAG = "Poliscope"
 
+# Error categories exposed by _Response.error_category
+ERR_NONE = "none"
+ERR_TLS = "tls"
+ERR_PROXY = "proxy"
+ERR_TIMEOUT = "timeout"
+ERR_NETWORK = "network"
 
-def _build_os_trust_context() -> Optional[ssl.SSLContext]:
-    """Build an SSLContext that validates against the OS certificate store.
-    Returns None if even the stdlib context can't be created, in which case the
-    session keeps its default certifi-based verification."""
-    if sys.version_info >= (3, 10):
-        try:
-            import truststore
-            return truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-        except Exception as e:
-            QgsMessageLog.logMessage(
-                f"[Poliscope] truststore nicht verfügbar, nutze stdlib-Zertifikatskontext: {e}",
-                level=Qgis.Info)
-    try:
-        return ssl.create_default_context()
-    except Exception as e:
-        QgsMessageLog.logMessage(
-            f"[Poliscope] OS-Zertifikatskontext konnte nicht erstellt werden, nutze certifi: {e}",
-            level=Qgis.Warning)
-        return None
+_NE = QNetworkReply
+_TLS_ERRORS = {_NE.SslHandshakeFailedError}
+_PROXY_ERRORS = {
+    _NE.ProxyConnectionRefusedError,
+    _NE.ProxyConnectionClosedError,
+    _NE.ProxyNotFoundError,
+    _NE.ProxyTimeoutError,
+    _NE.ProxyAuthenticationRequiredError,
+    _NE.UnknownProxyError,
+    _NE.ProxyProtocolError,
+}
 
 
-class _OSTrustAdapter(HTTPAdapter):
-    """requests adapter that injects an OS-trust SSLContext into both direct
-    and proxied connections, so TLS-inspecting proxies don't break TLS."""
+def _log(message: str, level=Qgis.Warning):
+    QgsMessageLog.logMessage(message, LOG_TAG, level)
 
-    def __init__(self, ssl_context: ssl.SSLContext, **kwargs):
-        self._ssl_context = ssl_context
-        super().__init__(**kwargs)
 
-    def init_poolmanager(self, *args, **kwargs):
-        kwargs["ssl_context"] = self._ssl_context
-        super().init_poolmanager(*args, **kwargs)
+class _Response:
+    """Minimal stand-in for a requests.Response, built from a QGIS reply.
 
-    def proxy_manager_for(self, *args, **kwargs):
-        kwargs["ssl_context"] = self._ssl_context
-        return super().proxy_manager_for(*args, **kwargs)
+    status_code is 0 if no HTTP response was received (connection-level error).
+    qt_error is the QNetworkReply.NetworkError code (0 = NoError)."""
+
+    def __init__(self, status_code: int, content: bytes, qt_error: int = 0,
+                 error_string: str = ""):
+        self.status_code = status_code
+        self.content = content
+        self.qt_error = qt_error
+        self.error_string = error_string
+
+    @property
+    def text(self) -> str:
+        return self.content.decode("utf-8", errors="replace")
+
+    def json(self):
+        return _json.loads(self.content.decode("utf-8"))
+
+    @property
+    def error_category(self) -> str:
+        """Classify a failure: tls | proxy | timeout | network; none if the
+        server answered with an HTTP status (even an error status)."""
+        if self.status_code == 407 or self.qt_error in _PROXY_ERRORS:
+            return ERR_PROXY
+        if self.qt_error in _TLS_ERRORS:
+            return ERR_TLS
+        if self.status_code:
+            return ERR_NONE
+        if self.qt_error == _NE.TimeoutError:
+            return ERR_TIMEOUT
+        return ERR_NETWORK if self.qt_error else ERR_NONE
 
 # ---------------------------------------------------------------------------
 # DATA MODELS
@@ -725,17 +735,54 @@ class PoliscopeAPI:
         results = api.search("Windpark")
     """
     BASE_URL = "https://api.poliscope.de/v2"
-    TIMEOUT = 60
 
     def __init__(self, api_key: str):
-        self.session = requests.Session()
-        self.session.headers.update({
-            "Authorization": f"Bearer {api_key}",
-            "x-client": "qgis-plugin",
-        })
-        ctx = _build_os_trust_context()
-        if ctx is not None:
-            self.session.mount("https://", _OSTrustAdapter(ctx))
+        self._api_key = api_key
+
+    def _request(self, method: str, path: str, params: Optional[Dict[str, Any]] = None,
+                 json: Any = None) -> _Response:
+        """Send one request through the QGIS network stack and return a _Response.
+
+        Never raises for network problems: connection-level failures come back
+        with status_code 0 and the Qt error in qt_error / error_category.
+        The timeout is taken from the QGIS network settings (default 60 s)."""
+        url = QUrl(f"{self.BASE_URL}{path}")
+        if params:
+            query = QUrlQuery()
+            for key, value in params.items():
+                query.addQueryItem(str(key), str(value))
+            # QUrlQuery leaves '+' unencoded, which servers read as a space
+            url.setQuery(query.toString(QUrl.FullyEncoded).replace("+", "%2B"),
+                         QUrl.TolerantMode)
+
+        request = QNetworkRequest(url)
+        request.setRawHeader(b"Authorization", f"Bearer {self._api_key}".encode("utf-8"))
+        request.setRawHeader(b"x-client", b"qgis-plugin")
+        request.setRawHeader(b"Accept", b"application/json")
+
+        blocking = QgsBlockingNetworkRequest()
+        if method == "GET":
+            blocking.get(request, True)
+        elif method == "POST":
+            body = QByteArray()
+            if json is not None:
+                request.setHeader(QNetworkRequest.ContentTypeHeader, "application/json")
+                body = QByteArray(_json.dumps(json).encode("utf-8"))
+            blocking.post(request, body)
+        elif method == "DELETE":
+            blocking.deleteResource(request)
+        else:
+            raise ValueError(f"Unsupported HTTP method: {method}")
+
+        reply = blocking.reply()
+        status = reply.attribute(QNetworkRequest.HttpStatusCodeAttribute)
+        error_string = reply.errorString() or blocking.errorMessage()
+        return _Response(
+            status_code=int(status) if status else 0,
+            content=bytes(reply.content()),
+            qt_error=int(reply.error()),
+            error_string=error_string,
+        )
 
     def get_qgis_plugin_version(self) -> Optional[str]:
         """
@@ -744,7 +791,7 @@ class PoliscopeAPI:
         Returns the version string (e.g. "2.0.1") or None on error.
         """
         try:
-            response = self.session.get(f"{self.BASE_URL}/health", timeout=self.TIMEOUT)
+            response = self._request("GET", "/health")
             if response.status_code == 200:
                 data = response.json()
                 payload = data.get("data") or {}
@@ -786,7 +833,7 @@ class PoliscopeAPI:
         params = {k: v for k, v in params.items() if v is not None}
 
         try:
-            response = self.session.get(f"{self.BASE_URL}/entities", params=params, timeout=self.TIMEOUT)
+            response = self._request("GET", f"/entities", params=params)
             if response.status_code == 200:
                 data = response.json()
                 entities = [Entity.from_dict(item) for item in data["data"]]
@@ -815,7 +862,7 @@ class PoliscopeAPI:
             params["detail"] = detail
 
         try:
-            response = self.session.get(f"{self.BASE_URL}/entities/{id}", params=params, timeout=self.TIMEOUT)
+            response = self._request("GET", f"/entities/{id}", params=params)
             if response.status_code == 200:
                 data = response.json()
                 return Entity.from_dict(data["data"])
@@ -835,7 +882,7 @@ class PoliscopeAPI:
             id — unique file identifier. Required.
         """
         try:
-            response = self.session.get(f"{self.BASE_URL}/files/{id}", timeout=self.TIMEOUT)
+            response = self._request("GET", f"/files/{id}")
             if response.status_code == 200:
                 data = response.json()
                 return FileSummary.from_dict(data["data"])
@@ -855,7 +902,7 @@ class PoliscopeAPI:
             id — unique file identifier. Required.
         """
         try:
-            response = self.session.get(f"{self.BASE_URL}/files/{id}/content", timeout=self.TIMEOUT)
+            response = self._request("GET", f"/files/{id}/content")
             if response.status_code == 200:
                 data = response.json()
                 return FileContent.from_dict(data["data"])
@@ -871,33 +918,33 @@ class PoliscopeAPI:
         Returns one of:
             "ok"          — key is valid and the API responded
             "invalid"     — key was rejected (HTTP 401/403)
-            "tls"         — TLS handshake failed, e.g. a TLS-inspecting proxy
-                            whose root CA is not trusted (CERTIFICATE_VERIFY_FAILED)
+            "tls"         — TLS handshake failed (SslHandshakeFailedError), e.g. a
+                            TLS-inspecting proxy whose root CA is not trusted
+            "proxy"       — connection via the configured proxy failed (Qt proxy
+                            errors or HTTP 407)
             "unreachable" — timeout, connection error, or server-side error
         The caller maps this to a user-facing message — these categories exist
-        so a network/TLS problem is no longer reported as an invalid key.
+        so a network/TLS/proxy problem is not reported as an invalid key.
+        Qt error code, HTTP status and error text are always logged (tag
+        "Poliscope") because support needs exactly these details.
         """
-        try:
-            response = self.session.get(
-                f"{self.BASE_URL}/focusregions", params={"limit": 1}, timeout=self.TIMEOUT)
-            if response.status_code == 200:
-                return "ok"
-            if response.status_code in (401, 403):
-                return "invalid"
-            QgsMessageLog.logMessage(
-                f"[Poliscope] Key-Prüfung: Status {response.status_code}: {response.text}",
-                level=Qgis.Warning)
-            return "unreachable"
-        except requests.exceptions.SSLError as e:
-            QgsMessageLog.logMessage(
-                f"[Poliscope] Key-Prüfung: TLS-/Zertifikatsfehler (vermutlich Proxy mit TLS-Inspection): {e}",
-                level=Qgis.Warning)
-            return "tls"
-        except requests.exceptions.RequestException as e:
-            QgsMessageLog.logMessage(
-                f"[Poliscope] Key-Prüfung: Verbindung fehlgeschlagen: {e}",
-                level=Qgis.Warning)
-            return "unreachable"
+        response = self._request("GET", "/focusregions", params={"limit": 1})
+        if response.status_code == 407 or response.error_category == ERR_PROXY:
+            status = "proxy"
+        elif response.status_code == 200:
+            status = "ok"
+        elif response.status_code in (401, 403):
+            status = "invalid"
+        elif response.error_category == ERR_TLS:
+            status = "tls"
+        else:
+            status = "unreachable"
+
+        _log(
+            f"Key-Prüfung: Ergebnis={status}, Qt-Fehlercode={response.qt_error}, "
+            f"HTTP-Status={response.status_code}, Fehlertext={response.error_string!r}",
+            Qgis.Info if status == "ok" else Qgis.Warning)
+        return status
 
     def get_focusregions(self, limit=None, offset=None, detail=None):
         """
@@ -919,7 +966,7 @@ class PoliscopeAPI:
         params = {k: v for k, v in params.items() if v is not None}
 
         try:
-            response = self.session.get(f"{self.BASE_URL}/focusregions", params=params, timeout=self.TIMEOUT)
+            response = self._request("GET", f"/focusregions", params=params)
             if response.status_code == 200:
                 data = response.json()
                 focusregions = [Focusregion.from_dict(item) for item in data["data"]]
@@ -948,7 +995,7 @@ class PoliscopeAPI:
             params["detail"] = detail
 
         try:
-            response = self.session.get(f"{self.BASE_URL}/focusregions/{id}", params=params, timeout=self.TIMEOUT)
+            response = self._request("GET", f"/focusregions/{id}", params=params)
             if response.status_code == 200:
                 data = response.json()
                 return Focusregion.from_dict(data["data"])
@@ -970,7 +1017,7 @@ class PoliscopeAPI:
             id — focus region ID. Required.
         """
         try:
-            response = self.session.post(f"{self.BASE_URL}/focusregions/{id}/visit", timeout=self.TIMEOUT)
+            response = self._request("POST", f"/focusregions/{id}/visit")
             if response.status_code == 204:
                 return True
             else:
@@ -991,7 +1038,7 @@ class PoliscopeAPI:
             id — focus region ID. Required.
         """
         try:
-            response = self.session.post(f"{self.BASE_URL}/focusregions/{id}/pause", timeout=self.TIMEOUT)
+            response = self._request("POST", f"/focusregions/{id}/pause")
             if response.status_code == 204:
                 return True
             else:
@@ -1011,7 +1058,7 @@ class PoliscopeAPI:
             id — focus region ID. Required.
         """
         try:
-            response = self.session.post(f"{self.BASE_URL}/focusregions/{id}/unpause", timeout=self.TIMEOUT)
+            response = self._request("POST", f"/focusregions/{id}/unpause")
             if response.status_code == 204:
                 return True
             else:
@@ -1037,7 +1084,7 @@ class PoliscopeAPI:
             params["newSince"] = new_since
 
         try:
-            response = self.session.get(f"{self.BASE_URL}/focusregions/{id}/results", params=params, timeout=self.TIMEOUT)
+            response = self._request("GET", f"/focusregions/{id}/results", params=params)
             if response.status_code == 200:
                 data = response.json()
                 result_groups = [ResultGroup.from_dict(r) for r in data["data"]]
@@ -1078,7 +1125,7 @@ class PoliscopeAPI:
         params = {k: v for k, v in params.items() if v is not None}
 
         try:
-            response = self.session.get(f"{self.BASE_URL}/meetings", params=params, timeout=self.TIMEOUT)
+            response = self._request("GET", f"/meetings", params=params)
             if response.status_code == 200:
                 data = response.json()
                 meetings = [Meeting.from_dict(item) for item in data["data"]]
@@ -1111,7 +1158,7 @@ class PoliscopeAPI:
         params = {k: v for k,v in params.items() if v is not None}
 
         try:
-            response = self.session.get(f"{self.BASE_URL}/meetings/bookmarked", params=params, timeout=self.TIMEOUT)
+            response = self._request("GET", f"/meetings/bookmarked", params=params)
             if response.status_code == 200:
                 data = response.json()
                 bookmarked_meetings = [Meeting.from_dict(item) for item in data["data"]]
@@ -1134,7 +1181,7 @@ class PoliscopeAPI:
             id — unique meeting identifier. Required.
         """
         try:
-            response = self.session.post(f"{self.BASE_URL}/meetings/{id}/bookmark", timeout=self.TIMEOUT)
+            response = self._request("POST", f"/meetings/{id}/bookmark")
             if response.status_code == 204:
                 return True
             else:
@@ -1153,7 +1200,7 @@ class PoliscopeAPI:
             id — unique meeting identifier. Required.
         """
         try:
-            response = self.session.delete(f"{self.BASE_URL}/meetings/{id}/bookmark", timeout=self.TIMEOUT)
+            response = self._request("DELETE", f"/meetings/{id}/bookmark")
             if response.status_code == 204:
                 return True
             else:
@@ -1178,7 +1225,7 @@ class PoliscopeAPI:
             params["detail"] = detail
 
         try:
-            response = self.session.get(f"{self.BASE_URL}/meetings/{id}", params=params, timeout=self.TIMEOUT)
+            response = self._request("GET", f"/meetings/{id}", params=params)
             if response.status_code == 200:
                 data = response.json()
                 return Meeting.from_dict(data["data"])
@@ -1204,7 +1251,7 @@ class PoliscopeAPI:
             params["detail"] = detail
 
         try:
-            response = self.session.get(f"{self.BASE_URL}/proposals/{id}", params=params, timeout=self.TIMEOUT)
+            response = self._request("GET", f"/proposals/{id}", params=params)
             if response.status_code == 200:
                 data = response.json()
                 return Proposal.from_dict(data["data"])
@@ -1254,7 +1301,7 @@ class PoliscopeAPI:
         params = {k: v for k, v in params.items() if v is not None}
 
         try:
-            response = self.session.get(f"{self.BASE_URL}/search", params=params, timeout=self.TIMEOUT)
+            response = self._request("GET", f"/search", params=params)
             if response.status_code == 200:
                 data = response.json()
                 result_groups = [ResultGroup.from_dict(item) for item in data["data"]]
