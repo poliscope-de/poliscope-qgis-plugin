@@ -84,6 +84,9 @@ def _install_stubs():
         def setRawHeader(self, k, v):
             self.headers[k] = v
 
+        def rawHeader(self, k):
+            return self.headers.get(k, b"")
+
         def setHeader(self, k, v):
             self.headers[k] = v
 
@@ -207,8 +210,8 @@ class RequestTest(unittest.TestCase):
             resp = api_mod.PoliscopeAPI("secret")._request("GET", "/x", params={"a": 1})
         method, request = calls[0]
         self.assertEqual(method, "GET")
-        self.assertEqual(request.headers[b"Authorization"], b"Bearer secret")
-        self.assertEqual(request.headers[b"x-client"], b"qgis-plugin")
+        self.assertEqual(bytes(request.rawHeader(b"Authorization")), b"Bearer secret")
+        self.assertEqual(bytes(request.rawHeader(b"x-client")), b"qgis-plugin")
         self.assertEqual(resp.json(), {"data": {"x": 1}})
         self.assertEqual(resp.status_code, 200)
 

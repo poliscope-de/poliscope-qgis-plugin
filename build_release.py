@@ -30,6 +30,7 @@ EXCLUDE_PATTERNS = (
     "CLAUDE.md",
     "HANDOVER.md",
     "build_release.py",
+    "dev",
     "*.pyc",
 )
 
