@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Poliscope QGIS Plugin integrates municipal planning data from German council information systems (Ratsinformationssysteme) into QGIS. It provides semantic and keyword search, focus regions with new-results tracking, and bookmarking for council meetings, proposals, and documents.
 
-**Requirements:** QGIS 3.0+, Python 3.7+, valid Poliscope API key
+**Requirements:** QGIS 3.22+, Python 3.7+, valid Poliscope API key
 
 ## Architecture
 
@@ -56,15 +56,11 @@ Key endpoints:
 
 On startup, `get_qgis_plugin_version()` fetches the minimum compatible version from `/v2/health` (`data.minCompatibleClientVersions.qgis-plugin`). It is compared against the local version in `metadata.txt` using semver tuple comparison. If outdated, all three tab lists show `ListWrongPluginVersionErrorWidget` and all refresh buttons are disabled.
 
-### TLS / Certificate Trust
+### Networking / Proxy / TLS
 
-`requests` validates server certificates against its bundled `certifi` store, which ignores the OS trust store. In networks with a TLS-inspecting proxy, the handshake fails with `CERTIFICATE_VERIFY_FAILED` before any request reaches the API — and the old key check misreported this as an invalid key.
+All HTTP goes through QGIS' network stack: `PoliscopeAPI._request(method, path, params, json)` wraps `QgsBlockingNetworkRequest` (on `QgsNetworkAccessManager`) and returns a `_Response` (`status_code`, `json()`, `text`, `content`, `qt_error`, `error_category`). `requests` is no longer used. The plugin therefore inherits the QGIS settings under Einstellungen → Optionen → Netzwerk: proxy (system proxy/PAC, proxy authentication), SSL exceptions, trusted authorities and the network timeout (QGIS default 60 s; the plugin does not override it). Qt reads the OS certificate store, so the former vendored `truststore` / `_OSTrustAdapter` were removed.
 
-`PoliscopeAPI.__init__` mounts an `_OSTrustAdapter` that injects an SSLContext reading the OS trust store: **truststore** (vendored in `_vendor/`, used on Python ≥ 3.10, delegates to the native CryptoAPI/Security framework like a browser) with a fallback to the stdlib default context (which on Windows also loads the system ROOT store). The enterprise CA is picked up without any user or IT action.
-
-Key validation goes through `PoliscopeAPI.check_key()`, which returns `"ok" | "invalid" | "tls" | "unreachable"` so a network/TLS problem is no longer reported as an invalid key. `openOptions` maps these to distinct user messages.
-
-`_vendor/` is a `sys.path`-inserted vendor dir for pure-Python deps not in the QGIS runtime — see `_vendor/README.md` for provenance and update steps. It is packaged into the release by `build_release.py` (not excluded).
+Key validation goes through `PoliscopeAPI.check_key()`, which returns `"ok" | "invalid" | "tls" | "proxy" | "unreachable"` derived from `QNetworkReply.NetworkError` and the HTTP status. Qt error code, HTTP status and error text are always logged under the "Poliscope" tag. `openOptions` maps the status to distinct user messages.
 
 ## Development
 

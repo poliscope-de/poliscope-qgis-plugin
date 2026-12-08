@@ -4,9 +4,9 @@
 
 [general]
 name=Poliscope Plugin
-qgisMinimumVersion=3.0
+qgisMinimumVersion=3.22
 description=KI-basiertes Crawling von Ratsinformationssystemen der 5.000+ Planungsträger optimiert Ihre Flächensicherung und verschafft den Wissensvorsprung am Erneuerbare Energie - Markt.
-version=2.0.2
+version=2.1.0
 author=Poliscope GmbH
 email=info@poliscope.de
 
@@ -21,6 +21,7 @@ repository=https://github.com/poliscope-de/poliscope-qgis-plugin
 hasProcessingProvider=no
 # Uncomment the following line and add your changelog:
 changelog=
+	2.1.0 Proxy-Unterstützung: Verbindung nutzt die QGIS-Netzwerkeinstellungen (inkl. System-Proxy und Proxy-Anmeldung); eigene Meldung bei Proxy-Fehlern
 	2.0.2 Verbindung in Netzwerken mit TLS-Prüfung (Firewall/Proxy) korrigiert; klarere Meldungen bei der API-Key-Prüfung
 	2.0.1 Vollständige Kompatibilität mit API v2
 	2.0.0 Rewrite using vector search API v2: Fokusregionen, Suche, Merkliste

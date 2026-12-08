@@ -642,16 +642,29 @@ class PoliscopePlugin:
                     "api.poliscope.de konnte nicht aufgebaut werden (Zertifikatsprüfung "
                     "fehlgeschlagen). Das deutet auf eine TLS-Inspection durch eine "
                     "Firewall oder einen Proxy im Netzwerk hin.\n\n"
-                    "Mögliche Lösungen: QGIS auf Version 3.34 oder neuer aktualisieren, "
-                    "oder api.poliscope.de durch die IT von der TLS-Prüfung ausnehmen "
-                    "lassen.\n\nDetails stehen im QGIS-Protokoll (Protokollmeldungen).")
+                    "Mögliche Lösungen: das Stammzertifikat des Netzwerks im Betriebssystem "
+                    "installieren lassen oder in QGIS unter Einstellungen → Optionen → "
+                    "Authentifizierung (Zertifikatsverwaltung, Zertifizierungsstellen) "
+                    "importieren, oder "
+                    "api.poliscope.de durch die IT von der TLS-Prüfung ausnehmen "
+                    "lassen.\n\nDetails stehen im QGIS-Protokoll (Protokollmeldungen, "
+                    "Tab \"Poliscope\").")
+            elif status == "proxy":
+                QMessageBox.warning(
+                    None, "Proxy-Verbindung fehlgeschlagen",
+                    "Der API-Key wurde gespeichert, aber die Verbindung zu "
+                    "api.poliscope.de über den Proxy ist gescheitert.\n\n"
+                    "Bitte die Proxy-Einstellung in QGIS unter Einstellungen → Optionen → "
+                    "Netzwerk prüfen (Adresse, Anmeldedaten) oder api.poliscope.de von "
+                    "der IT freigeben lassen.\n\nDetails stehen im QGIS-Protokoll "
+                    "(Protokollmeldungen, Tab \"Poliscope\").")
             else:  # unreachable
                 QMessageBox.warning(
                     None, "Nicht erreichbar",
                     "Der API-Key wurde gespeichert, aber api.poliscope.de ist derzeit "
                     "nicht erreichbar (Zeitüberschreitung, Verbindungs- oder Serverfehler). "
                     "Bitte Internetverbindung prüfen und erneut versuchen.\n\n"
-                    "Details stehen im QGIS-Protokoll (Protokollmeldungen).")
+                    "Details stehen im QGIS-Protokoll (Protokollmeldungen, Tab \"Poliscope\").")
 
     # Score-Box ausgrauen wenn Keyword-Modus aktiv
     def onSuchmodusChanged(self):
