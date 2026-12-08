@@ -79,8 +79,23 @@ Before building, bump `version=` in `metadata.txt` and prepend a one-line entry 
 
 ### UI Files
 
-UI layout is defined in Qt Designer (`.ui` files). Python code uses `uic.loadUi()` to load them at runtime — never edit `.ui` files by hand. Widget names referenced in Python must match `objectName` in Qt Designer exactly.
+UI layout is defined in Qt Designer (`.ui` files). Python code uses `uic.loadUi()` to load them at runtime. Widget names referenced in Python must match `objectName` in Qt Designer exactly.
+
+Small, targeted edits by hand are fine: changing, adding or removing `<property>` entries (e.g. `enabled`, `checked`, `text`, `toolTip`) on existing widgets. Keep the file's CRLF line endings and indentation, and make sure it is still well-formed XML. Structural changes (new widgets, layout changes, moving items between layouts, grid row/column changes) belong in Qt Designer. Prefer fixing static widget state in the `.ui` over overriding it in Python.
 
 ### Testing
+
+**Automated UI check (real QGIS):** `python dev/run_ui_test.py [--query "a||b"] [--project C:/Users/kolja/Documents/Testprojekt.qgz] [--details N] [--api-key-file PATH]` (each query runs twice: all sources and documents only; `--details` = detail dialogs captured per search) starts the installed QGIS LTR (`C:\Program Files\QGIS 3.44.15`, override via `QGIS_BIN`) with a separate profile `poliscope-dev`, loads the plugin straight from this repo via a directory junction, runs `dev/ui_snapshot.py` inside QGIS and exits. Output: screenshots of every tab, the expanded search filters, search results and the detail dialog plus `report.json` (checkbox states, captured `api.search` params, result/chunk types, "Poliscope" log messages) in `dev/out/` (gitignored). Without an API key in the dev profile the search step is skipped. `--api-key-file` imports a key into the dev profile once and deletes the file. Extend `dev/ui_snapshot.py` when a change needs a new scenario. `dev/` is excluded from the release ZIP.
+
+**Reviewing a change visually (do this for every UI-affecting change before calling it done):**
+1. Run `python dev/run_ui_test.py --project C:/Users/kolja/Documents/Testprojekt.qgz --query "…"` with queries that exercise the change. The dev profile already holds an API key, so the search step runs.
+2. Open the relevant PNGs in `dev/out/` with the Read tool and actually look at them (`search_settings.png`, `search_q<i>_<variant>.png`, `detail_q<i>_<variant>_<n>.png`, `tab<i>_*.png`, `qgis_main_window.png`).
+3. Check `dev/out/report.json`: `errors` must be empty; `steps.search[].api_params` shows exactly what was sent to `/search`; `log` holds the plugin's "Poliscope" log lines.
+4. If the change needs a state the harness doesn't reach yet (another tab, a dialog, a button), extend `dev/ui_snapshot.py` instead of asking the user to click through it.
+5. Show the user the key screenshots in the reply (Markdown image with absolute path).
+
+The harness ends QGIS with `os._exit` on purpose: QGIS 3.44 crashes in `~QgisApp → QgsProject::clear` on a regular shutdown with a loaded project. A QGIS crash dialog after a run therefore means the harness was bypassed or changed, not a plugin bug.
+
+**Unit tests:** run with the QGIS Python from a parent dir that exposes the repo as package `poliscope_qgis_plugin` (e.g. a junction), e.g. `"C:\Program Files\QGIS 3.44.15\bin\python-qgis-ltr.bat" -m unittest poliscope_qgis_plugin.test.test_poliscope_api_network`. System Python lacks `qgis`.
 
 Tests are in `test/` using QGIS test infrastructure with a mock `QgisInterface` (`qgis_interface.py`). Manual testing in QGIS is required for UI behaviour — reload the plugin via Plugin Reloader, then close and reopen the panel to trigger `run()` fresh.

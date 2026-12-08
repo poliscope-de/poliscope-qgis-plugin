@@ -456,9 +456,6 @@
                       </item>
                       <item row="4" column="0">
                        <widget class="QCheckBox" name="cbDokumente_focusregion">
-                        <property name="enabled">
-                         <bool>false</bool>
-                        </property>
                         <property name="toolTip">
                          <string>Angehängte Dokumente</string>
                         </property>
@@ -466,6 +463,9 @@
                          <string>Dokumente</string>
                         </property>
                         <property name="checkable">
+                         <bool>true</bool>
+                        </property>
+                        <property name="checked">
                          <bool>true</bool>
                         </property>
                        </widget>
@@ -1079,9 +1079,6 @@
                     </item>
                     <item row="4" column="0">
                      <widget class="QCheckBox" name="cbDokumente_search">
-                      <property name="enabled">
-                       <bool>false</bool>
-                      </property>
                       <property name="toolTip">
                        <string>Angehängte Dokumente</string>
                       </property>
@@ -1089,7 +1086,10 @@
                        <string>Dokumente</string>
                       </property>
                       <property name="checkable">
-                       <bool>false</bool>
+                       <bool>true</bool>
+                      </property>
+                      <property name="checked">
+                       <bool>true</bool>
                       </property>
                      </widget>
                     </item>
