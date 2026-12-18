@@ -502,9 +502,9 @@ class PoliscopePlugin:
 
                 self._show_list_hint(
                     self.focusregionList,
-                    "Fokusregion auswählen und <b>Liste aktualisieren</b> klicken, "
+                    "Gespeicherte Suche auswählen und <b>Liste aktualisieren</b> klicken, "
                     "um Ergebnisse zu laden.<br><br>"
-                    "Fokusregionen können nur im Browser verwaltet werden: "
+                    "Gespeicherte Suchen können nur im Browser verwaltet werden: "
                     "<a href='https://poliscope.de/app/focusregions'>"
                     "poliscope.de/app/focusregions</a>"
                 )
@@ -604,9 +604,9 @@ class PoliscopePlugin:
             self._load_focusregion_radio_buttons()
             self._show_list_hint(
                 self.focusregionList,
-                "Fokusregion auswählen und <b>Liste aktualisieren</b> klicken, "
+                "Gespeicherte Suche auswählen und <b>Liste aktualisieren</b> klicken, "
                 "um Ergebnisse zu laden.<br><br>"
-                "Fokusregionen können nur im Browser verwaltet werden: "
+                "Gespeicherte Suchen können nur im Browser verwaltet werden: "
                 "<a href='https://poliscope.de/app/focusregions'>"
                 "poliscope.de/app/focusregions</a>"
             )
@@ -1460,17 +1460,17 @@ class PoliscopePlugin:
             if self.rbFokusregion_watchlist.isChecked():
                 checked_names = [cb.text() for cb in self._watchlist_focusregion_checkboxes if cb.isChecked()]
                 if not checked_names:
-                    self._show_list_hint(self.watchlistList, "Bitte mindestens eine Fokusregion auswählen.")
+                    self._show_list_hint(self.watchlistList, "Bitte mindestens eine gespeicherte Suche auswählen.")
                 elif len(checked_names) == 1:
                     self._show_list_hint(
                         self.watchlistList,
-                        f"In der Fokusregion <b>{checked_names[0]}</b> wurde in diesem Zeitraum nichts zur Merkliste hinzugefügt."
+                        f"In der gespeicherten Suche <b>{checked_names[0]}</b> wurde in diesem Zeitraum nichts zur Merkliste hinzugefügt."
                     )
                 else:
                     names_html = ", ".join(f"<b>{n}</b>" for n in checked_names[:-1]) + f" und <b>{checked_names[-1]}</b>"
                     self._show_list_hint(
                         self.watchlistList,
-                        f"In den Fokusregionen {names_html} wurde in diesem Zeitraum nichts zur Merkliste hinzugefügt."
+                        f"In den gespeicherten Suchen {names_html} wurde in diesem Zeitraum nichts zur Merkliste hinzugefügt."
                     )
         elif total == 1:
             self.lMeetingCount_watchlist.setText("1 Sitzung gefunden")

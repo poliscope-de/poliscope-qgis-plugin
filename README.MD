@@ -10,7 +10,7 @@ Poliscope revolutioniert die Informations- und Datenbeschaffung für Projektentw
 
 - **🗺️ Direkte QGIS-Integration**: Nahtlose Einbindung kommunaler Planungsdaten in Ihre QGIS-Arbeitsumgebung
 - **🔍 KI-basierte Suche**: Semantische und Keyword-Suche nach Sitzungen, Vorlagen und Dokumenten
-- **📍 Fokusregionen**: Gespeicherte Suchabonnements mit Neuigkeitenzähler und automatischen Updates
+- **📍 Gespeicherte Suchen**: Suchabonnements mit Neuigkeitenzähler und automatischen Updates
 - **📋 Merkliste**: Gespeicherte Sitzungen synchronisiert zwischen Plugin und Web-App
 - **🔄 Live-Datenverbindung**: Echtzeit-Zugriff auf die Poliscope-Datenbank
 - **🎯 Erweiterte Filter**: Verwaltungsebene, Quellen, Suchmodus und Suchtiefe
@@ -49,11 +49,11 @@ Poliscope revolutioniert die Informations- und Datenbeschaffung für Projektentw
 
 ## Nutzung
 
-### Fokusregionen Tab
+### Gespeicherte Suchen Tab
 
-- Zeigt Neuigkeiten aus Ihren gespeicherten Fokusregionen
-- Fokusregion auswählen und **Liste aktualisieren** klicken, um Ergebnisse zu laden und den Neuigkeitenzähler zurückzusetzen
-- Fokusregionen werden auf [poliscope.de/app/focusregions](https://poliscope.de/app/focusregions) verwaltet
+- Zeigt Neuigkeiten aus Ihren gespeicherten Suchen
+- Gespeicherte Suche auswählen und **Liste aktualisieren** klicken, um Ergebnisse zu laden und den Neuigkeitenzähler zurückzusetzen
+- Gespeicherte Suchen werden auf [poliscope.de/app/focusregions](https://poliscope.de/app/focusregions) verwaltet
 - Filter nach Verwaltungsebene, Quellen und Datum
 
 ### Suche Tab
@@ -67,7 +67,7 @@ Poliscope revolutioniert die Informations- und Datenbeschaffung für Projektentw
 ### Merkliste Tab
 
 - Alle gespeicherten Sitzungen aus Plugin und Web-App
-- Räumliche Filter: Kartenausschnitt, Kartenzentrum oder Fokusregion
+- Räumliche Filter: Kartenausschnitt, Kartenzentrum oder gespeicherte Suche
 - Synchronisation zwischen verschiedenen Poliscope-Anwendungen
 
 ## Tipps & Tricks
@@ -76,7 +76,7 @@ Poliscope revolutioniert die Informations- und Datenbeschaffung für Projektentw
 
 💡 **Präzise Suche**: Nutzen Sie den Keyword-Modus für exakte Begriffe
 
-💡 **Automatische Updates**: Konfigurieren Sie Fokusregionen für relevante Gebiete und prüfen Sie den Neuigkeitenzähler
+💡 **Automatische Updates**: Konfigurieren Sie gespeicherte Suchen für relevante Gebiete und prüfen Sie den Neuigkeitenzähler
 
 ## Bekannte Einschränkungen
 
