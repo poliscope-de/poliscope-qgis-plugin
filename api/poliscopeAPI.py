@@ -987,7 +987,7 @@ class PoliscopeAPI:
                 QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return (None, None)
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Fokusregionen: {e}", LOG_TAG, level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der gespeicherten Suchen: {e}", LOG_TAG, level=Qgis.Warning)
         return (None, None)
 
     def get_focusregion(self, id: str, detail=None):
@@ -1014,7 +1014,7 @@ class PoliscopeAPI:
                 QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return None
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Fokusregion (ID: {id}): {e}", LOG_TAG, level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der gespeicherten Suche (ID: {id}): {e}", LOG_TAG, level=Qgis.Warning)
         return None
 
     def mark_focusregion_visited(self, id: str):
@@ -1056,7 +1056,7 @@ class PoliscopeAPI:
                 QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return False
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Pausieren der Fokusregion: {e}", LOG_TAG, level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Pausieren der gespeicherten Suche: {e}", LOG_TAG, level=Qgis.Warning)
         return False    
     
     def unpause_focusregion(self, id: str):
@@ -1076,7 +1076,7 @@ class PoliscopeAPI:
                 QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return False
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Aufheben der Pausierung der Fokusregion: {e}", LOG_TAG, level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Aufheben der Pausierung der gespeicherten Suche: {e}", LOG_TAG, level=Qgis.Warning)
         return False
 
     def get_focusregion_results(self, id: str, new_since=None):
@@ -1106,7 +1106,7 @@ class PoliscopeAPI:
                 QgsMessageLog.logMessage(f"[Poliscope] Status {response.status_code}: {response.text}", LOG_TAG, level=Qgis.Warning)
                 return None, None, None
         except Exception as e:
-            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Fokusregionergebnisse: {e}", LOG_TAG, level=Qgis.Warning)
+            QgsMessageLog.logMessage(f"[Poliscope] Fehler beim Abrufen der Ergebnisse einer gespeicherten Suche: {e}", LOG_TAG, level=Qgis.Warning)
         return None, None, None
     
     def list_meetings(self, limit=None, offset=None, detail=None, entity_ids=None, from_date=None, to_date=None):

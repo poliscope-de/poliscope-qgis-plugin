@@ -12,7 +12,7 @@ Poliscope QGIS Plugin integrates municipal planning data from German council inf
 
 ### Core Components
 
-- **`poliscope_plugin.py`** — Main plugin class (`PoliscopePlugin`). Handles QGIS integration, UI event binding, and coordinates between API and UI. Contains three tabs: Fokusregionen, Suche, Merkliste.
+- **`poliscope_plugin.py`** — Main plugin class (`PoliscopePlugin`). Handles QGIS integration, UI event binding, and coordinates between API and UI. Contains three tabs: Gespeicherte Suchen, Suche, Merkliste. User-facing texts call focus regions "Gespeicherte Suchen" (singular "gespeicherte Suche"); code, widget names and API keep `focusregion`.
 
 - **`api/poliscopeAPI.py`** — API client (`PoliscopeAPI`) and typed data models. Communicates with `api.poliscope.de/v2` using Bearer token auth. Returns `ResultGroup` / `ChunkHit` objects from the vector search API.
 

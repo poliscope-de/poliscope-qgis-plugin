@@ -77,7 +77,7 @@
         </sizepolicy>
        </property>
        <attribute name="title">
-        <string>Fokusregionen</string>
+        <string>Gespeicherte Suchen</string>
        </attribute>
        <layout class="QVBoxLayout" name="verticalLayout_2">
         <item>
@@ -129,7 +129,7 @@
                   </font>
                  </property>
                  <property name="title">
-                  <string>Fokusregionen</string>
+                  <string>Gespeicherte Suchen</string>
                  </property>
                  <layout class="QGridLayout" name="gridLayout_2">
                   <property name="leftMargin">
@@ -147,7 +147,7 @@
                   <item row="0" column="0" colspan="2">
                    <widget class="QLineEdit" name="leFocusregionFilter_focusregion">
                     <property name="placeholderText">
-                     <string>Fokusregion suchen...</string>
+                     <string>Nach Namen filtern...</string>
                     </property>
                    </widget>
                   </item>
@@ -206,7 +206,7 @@
                      </font>
                     </property>
                     <property name="toolTip">
-                     <string>Zoomt die Karte auf das Gebiet dieser Fokusregion</string>
+                     <string>Zoomt die Karte auf das Gebiet dieser gespeicherten Suche</string>
                     </property>
                     <property name="text">
                      <string>In Karte zentrieren</string>
@@ -222,7 +222,7 @@
                      </font>
                     </property>
                     <property name="toolTip">
-                     <string>Öffnet den gespeicherten Suchbegriff dieser Fokusregion im Suche-Tab</string>
+                     <string>Öffnet den Suchbegriff dieser gespeicherten Suche im Suche-Tab</string>
                     </property>
                     <property name="text">
                      <string>Suchbegriff öffnen</string>
@@ -238,7 +238,7 @@
                      </font>
                     </property>
                     <property name="toolTip">
-                     <string>Zentriert die Karte auf die Fokusregion und öffnet den Suchbegriff im Suche-Tab</string>
+                     <string>Zentriert die Karte auf die gespeicherte Suche und öffnet den Suchbegriff im Suche-Tab</string>
                     </property>
                     <property name="text">
                      <string>Zentriert in Suche öffnen</string>
@@ -1707,7 +1707,7 @@
                     <item>
                      <widget class="QRadioButton" name="rbFokusregion_watchlist">
                       <property name="text">
-                       <string>Fokusregionen</string>
+                       <string>Gespeicherte Suche</string>
                       </property>
                       <attribute name="buttonGroup">
                        <string notr="true">buttonGroup</string>
@@ -1804,7 +1804,7 @@
                <item>
                 <widget class="QLineEdit" name="leFokusregionFilter_watchlist">
                  <property name="placeholderText">
-                  <string>Fokusregion suchen...</string>
+                  <string>Nach Namen filtern...</string>
                  </property>
                 </widget>
                </item>
@@ -2005,46 +2005,46 @@ p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:8.25pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Einrichtung&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Zur Nutzung des Poliscope Plugins benötigst Du einen API-Key. Dieser dient als Schlüssel und identifiziert Dich auf den Poliscope-Servern.&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Zur Nutzung des Poliscope Plugins benötigst du einen API-Key. Dieser dient als Schlüssel und identifiziert dich auf den Poliscope-Servern.&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Um einen API-Key zu erstellen, besuche die Seite &lt;/span&gt;&lt;a href=&quot;https://poliscope.de/app/gis-plugin&quot;&gt;&lt;span style=&quot; font-size:8pt; text-decoration: underline; color:#0000ff;&quot;&gt;GIS-Plugin&lt;/span&gt;&lt;/a&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; und folge den Anweisungen. Kopiere den Schlüssel und füge ihn hier im Plugin ein (Zahnrad-Icon).&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Fokusregionen&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Gespeicherte Suchen&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Hier siehst Du Ergebnisse aus Deinen Fokusregionen. Wähle eine Fokusregion aus und klicke auf &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Liste aktualisieren&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;, um Ergebnisse zu laden und den Neuigkeitenzähler zurückzusetzen.&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Hier siehst du Ergebnisse aus deinen gespeicherten Suchen. Wähle eine gespeicherte Suche und klicke auf &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Liste aktualisieren&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;, um Ergebnisse zu laden und den Neuigkeitenzähler zurückzusetzen.&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Mit &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Nur Neuigkeiten&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; siehst Du nur Ergebnisse seit Deinem letzten Besuch. Die Datumsfelder sind dann deaktiviert. Deaktiviere die Option, um selbst einen Zeitraum festzulegen.&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Mit &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Nur Neuigkeiten&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; siehst du nur Ergebnisse seit deinem letzten Besuch. Die Datumsfelder sind dann deaktiviert. Deaktiviere die Option, um selbst einen Zeitraum festzulegen.&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Mit den Filtern kannst Du die Anzeige nach Quellen (TOPs, Vorlagen, Dokumente) und nach Verwaltungsebene einschränken.&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Mit den Filtern kannst du die Anzeige nach Quellen (TOPs, Vorlagen, Dokumente) und nach Verwaltungsebene einschränken.&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;• &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;In Karte zentrieren&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; – zoomt die Karte auf das Gebiet der Fokusregion&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;• &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;In Karte zentrieren&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; – zoomt die Karte auf das Gebiet der gespeicherten Suche&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;• &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Suchbegriff öffnen&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; – öffnet den gespeicherten Suchbegriff im Suche-Tab&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;• &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Zentriert in Suche öffnen&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; – kombiniert beides: Karte zentrieren und Suche öffnen&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Fokusregionen mit neuen Ergebnissen werden &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;fett&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; dargestellt. Das Suchfeld über der Liste filtert die Anzeige.&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Gespeicherte Suchen mit neuen Ergebnissen werden &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;fett&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; dargestellt. Das Suchfeld über der Liste filtert die Anzeige.&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt; font-style:italic;&quot;&gt;Tipp: Fokusregionen können nur im Browser verwaltet werden: &lt;/span&gt;&lt;a href=&quot;https://poliscope.de/app/focusregions&quot;&gt;&lt;span style=&quot; font-size:8pt; font-style:italic; text-decoration: underline; color:#0000ff;&quot;&gt;poliscope.de/app/focusregions&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt; font-style:italic;&quot;&gt;Tipp: Gespeicherte Suchen können nur im Browser verwaltet werden: &lt;/span&gt;&lt;a href=&quot;https://poliscope.de/app/focusregions&quot;&gt;&lt;span style=&quot; font-size:8pt; font-style:italic; text-decoration: underline; color:#0000ff;&quot;&gt;poliscope.de/app/focusregions&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Suche&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Hier kannst Du gezielt nach Themen suchen. Gib einen Suchbegriff ein und starte mit &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Kartenausschnitt Suche&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; (aktueller Kartenausschnitt) oder &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Kartenzentrum Suche&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; (Kartenzentrum).&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Hier kannst du gezielt nach Themen suchen. Gib einen Suchbegriff ein und starte mit &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Kartenausschnitt Suche&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; (aktueller Kartenausschnitt) oder &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Kartenzentrum Suche&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; (Kartenzentrum).&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Unter &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Sucheinstellungen&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; findest Du weitere Optionen: &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Semantisch&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; findet Ergebnisse nach inhaltlicher Bedeutung, auch ohne genaue Worttreffer. &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Keyword&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; sucht nur nach exakten Begriffen – schneller, aber weniger flexibel. Die &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Suchtiefe&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; bestimmt, wie viele Ergebnisse intern durchsucht werden; höhere Werte erhöhen die Ladezeit. Der &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Score&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; (nur semantisch) steuert die Relevanzschwelle: Präzise (0,50), Ausgewogen (0,35), Breit (0,20).&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Unter &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Sucheinstellungen&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; findest du weitere Optionen: &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Semantisch&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; findet Ergebnisse nach inhaltlicher Bedeutung, auch ohne genaue Worttreffer. &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Keyword&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; sucht nur nach exakten Begriffen – schneller, aber weniger flexibel. Die &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Suchtiefe&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; bestimmt, wie viele Ergebnisse intern durchsucht werden; höhere Werte erhöhen die Ladezeit. Der &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Score&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; (nur semantisch) steuert die Relevanzschwelle: Präzise (0,50), Ausgewogen (0,35), Breit (0,20).&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt; font-style:italic;&quot;&gt;Hinweis: Die meisten Gemeindesitzungen werden im Ratsinformationssystem der übergeordneten Gemeindeverband veröffentlicht, sodass auch Sitzungen von umliegenden Gemeinden in Deiner Suche auftauchen können.&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt; font-style:italic;&quot;&gt;Hinweis: Die meisten Gemeindesitzungen werden im Ratsinformationssystem des übergeordneten Gemeindeverbands veröffentlicht, sodass auch Sitzungen von umliegenden Gemeinden in deiner Suche auftauchen können.&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Merkliste&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Alle Einträge, die Du im Plugin oder in der Webapp mit einem Lesezeichen versehen hast, findest Du hier. Klicke auf &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Liste aktualisieren&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;, um Deine Merkliste zu laden.&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Alle Einträge, die du im Plugin oder in der Webapp auf deine Merkliste gesetzt hast, findest du hier. Klicke auf &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Liste aktualisieren&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;, um deine Merkliste zu laden.&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Mit dem räumlichen Filter kannst Du Deine Lesezeichen regional eingrenzen:&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Mit dem räumlichen Filter kannst du die Anzeige regional eingrenzen:&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;• &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Kartenausschnitt Suche&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; – zeigt Sitzungen aus dem sichtbaren Kartenausschnitt&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;• &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Kartenzentrum Suche&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; – zeigt Sitzungen der Verwaltungseinheit am Kartenmittelpunkt&lt;/span&gt;&lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;• &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Fokusregion&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; – zeigt nur Sitzungen aus den gewählten Fokusregionen; das Suchfeld und die Buttons &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Alle anwählen / Alle abwählen&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; erleichtern die Auswahl&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;• &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Gespeicherte Suche&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; – zeigt nur Sitzungen aus den ausgewählten gespeicherten Suchen; das Suchfeld und die Buttons &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Alle anwählen / Alle abwählen&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; erleichtern die Auswahl&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Zusätzlich kannst Du nach Verwaltungsebene und Datum filtern.&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Zusätzlich kannst du nach Verwaltungsebene und Datum filtern.&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Mit dem Lesezeichen-Symbol kannst Du eine Sitzung von der Merkliste entfernen. Sie bleibt bis zum nächsten &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Liste aktualisieren&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; sichtbar – durch erneutes Klicken kannst Du sie wieder hinzufügen.&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Mit dem Merkliste-Symbol kannst du eine Sitzung von der Merkliste entfernen. Sie bleibt bis zum nächsten &lt;/span&gt;&lt;span style=&quot; font-size:8pt; font-weight:600;&quot;&gt;Liste aktualisieren&lt;/span&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt; sichtbar – durch erneutes Klicken kannst du sie wieder hinzufügen.&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;Auf die angezeigten Koordinaten einer Sitzung klicken, um in der Karte direkt zum Ort zu springen.&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt; &lt;/p&gt;
